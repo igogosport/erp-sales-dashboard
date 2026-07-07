@@ -273,8 +273,6 @@ let selectedBrand=null;
 let statusFilter='all';
 let sortKey='status',sortDir=1;
 
-const ECOUNT_HOST='oapiib.ecount.com';
-const ECOUNT_COM='703642',ECOUNT_USER='ERIC',ECOUNT_KEY='ECOUNT_API_KEY_REMOVED';
 const COST_CACHE_KEY='ecount_costs',COST_TS_KEY='ecount_costs_ts',COST_TTL=24*60*60*1000;
 
 async function loadEcountCosts(){
@@ -287,30 +285,16 @@ async function loadEcountCosts(){
     }catch(e){}
   }
   try{
-    const loginRes=await fetch(`https://${ECOUNT_HOST}/OAPI/V2/OAPILogin`,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({COM_CODE:ECOUNT_COM,USER_ID:ECOUNT_USER,API_CERT_KEY:ECOUNT_KEY,LAN_TYPE:'zh-TW',ZONE:'ib'})
-    });
-    const loginData=await loginRes.json();
-    const sid=loginData?.Data?.Datas?.SESSION_ID||loginData?.Data?.SESSION_ID;
-    if(!sid)return false;
-    const prodRes=await fetch(`https://${ECOUNT_HOST}/OAPI/V2/InventoryBasic/GetBasicProductsList?SESSION_ID=${sid}`,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({FROM_PROD_CD:'A00000000',TO_PROD_CD:'Z99999999'})
-    });
-    const prodData=await prodRes.json();
-    const items=prodData?.Data?.Result||[];
-    const map={};
-    items.forEach(x=>{
-      const cost=parseFloat(x.IN_PRICE||0);
-      if(x.PROD_CD&&cost>0)map[x.PROD_CD]=cost;
-    });
+    /* 金鑰已移出前端：改走 Apps Script 後端代理（見 app.js ERP.ecountCosts） */
+    const d=await ERP.ecountCosts();
+    const map=d?.costs||{};
+    if(Object.keys(map).length===0)return false;
     ecountCosts=map;
     localStorage.setItem(COST_CACHE_KEY,JSON.stringify(map));
     localStorage.setItem(COST_TS_KEY,String(Date.now()));
     return true;
   }catch(e){
-    console.warn('ECOUNT cost fetch failed (CORS?):', e.message);
+    console.warn('ECOUNT cost fetch failed (backend):', e.message);
     return false;
   }
 }

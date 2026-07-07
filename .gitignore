@@ -1,0 +1,14 @@
+# 機密憑證，請勿提交
+env.sa
+sa_key.json
+.env
+.env.*
+*.key
+*.pem
+
+# 相依套件
+node_modules/
+
+# 系統檔
+.DS_Store
+Thumbs.db

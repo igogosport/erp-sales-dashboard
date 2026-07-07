@@ -338,20 +338,14 @@ async function loadEcountCosts(){
     try{const c=JSON.parse(localStorage.getItem(COST_CACHE_KEY)||'{}');if(Object.keys(c).length>0){ecountCosts=c;costLoaded=true;return;}}catch(e){}
   }
   try{
-    const lr=await fetch('https://oapiib.ecount.com/OAPI/V2/OAPILogin',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({COM_CODE:'703642',USER_ID:'ERIC',API_CERT_KEY:'ECOUNT_API_KEY_REMOVED',LAN_TYPE:'zh-TW',ZONE:'ib'})});
-    const ld=await lr.json();
-    const sid=ld?.Data?.Datas?.SESSION_ID||ld?.Data?.SESSION_ID;
-    if(!sid)return;
-    const pr=await fetch(`https://oapiib.ecount.com/OAPI/V2/InventoryBasic/GetBasicProductsList?SESSION_ID=${sid}`,
-      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({FROM_PROD_CD:'A00000000',TO_PROD_CD:'Z99999999'})});
-    const pd=await pr.json();
-    const items=pd?.Data?.Result||[];
-    const map={};items.forEach(x=>{const c=parseFloat(x.IN_PRICE||0);if(x.PROD_CD&&c>0)map[x.PROD_CD]=c;});
+    /* 金鑰已移出前端：改走 Apps Script 後端代理（見 app.js ERP.ecountCosts） */
+    const d=await ERP.ecountCosts();
+    const map=d?.costs||{};
+    if(Object.keys(map).length===0)return;
     ecountCosts=map;costLoaded=true;
     localStorage.setItem(COST_CACHE_KEY,JSON.stringify(map));
     localStorage.setItem(COST_TS_KEY,String(Date.now()));
-  }catch(e){console.warn('ECOUNT cost (CORS?):', e.message);}
+  }catch(e){console.warn('ECOUNT cost (backend):', e.message);}
 }
 
 /* ── Load ── */
