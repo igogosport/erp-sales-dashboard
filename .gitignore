@@ -10,6 +10,8 @@ sa_key.json
 build_data.py
 convert_key.py
 sync_inventory.py
+run_sync.bat
+*.log
 
 # 相依套件
 node_modules/
