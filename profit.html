@@ -352,11 +352,12 @@ async function loadEcountCosts(){
 async function loadAll(){
   setDot('spin','讀取中…');
   try{
-    const[sRes,mRes]=await Promise.all([
-      apiGet(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(SALES_SHEET)}`),
-      apiGet(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(MASTER_SHEET+'!B:E')}`)
+    const[sRes,mRes,cRes]=await Promise.all([
+      fetch('data/sales.json').then(r=>r.json()),
+      fetch('data/master.json').then(r=>r.json()),
+      fetch('data/costs.json').then(r=>r.json())
     ]);
-    await loadEcountCosts();
+    ecountCosts=cRes||{};costLoaded=Object.keys(ecountCosts).length>0;
     parseMaster(mRes.values||[]);
     parseSales(sRes.values||[]);
     buildFilters();
@@ -764,12 +765,7 @@ function renderTable(){
 }
 
 /* ── Init ── */
-window.addEventListener('load',async()=>{
-  const raw=localStorage.getItem('sa_key');
-  if(!raw){setDot('err','未連線');showBanner('err','請先在銷售儀表板頁面貼上 Service Account 金鑰');return;}
-  try{saKey=JSON.parse(raw);await loadAll();}
-  catch(e){setDot('err','連線失敗');showBanner('err',e.message);}
-});
+window.addEventListener('load',()=>{ loadAll(); });
 </script>
 </body>
 </html>

@@ -269,9 +269,9 @@ async function loadAll(){
   setDot('spin','讀取中…');
   try{
     const [sRes,iRes,mRes]=await Promise.all([
-      apiGet(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(SALES_SHEET)}`),
-      apiGet(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(INV_SHEET)}`),
-      apiGet(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(MASTER_SHEET+'!B:E')}`)
+      fetch('data/sales.json').then(r=>r.json()),
+      fetch('data/inventory.json').then(r=>r.json()),
+      fetch('data/master.json').then(r=>r.json())
     ]);
     parseMaster(mRes.values||[]);
     parseSales(sRes.values||[]);
@@ -777,12 +777,7 @@ function toggleCollapse(wrapId){
 }
 
 /* init */
-window.addEventListener('load',async()=>{
-  const raw=localStorage.getItem('sa_key');
-  if(!raw){document.getElementById('auth-card').style.display='block';setDot('err','未連線');return;}
-  try{saKey=JSON.parse(raw);await loadAll();}
-  catch(e){setDot('err','連線失敗');showBanner('err',e.message);document.getElementById('auth-card').style.display='block';}
-});
+window.addEventListener('load',()=>{ loadAll(); });
 </script>
 </body>
 </html>

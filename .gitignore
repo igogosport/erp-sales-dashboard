@@ -6,6 +6,10 @@ sa_key.json
 *.key
 *.pem
 
+# 本機資料產生腳本（含本機金鑰路徑，不進公開 repo）
+build_data.py
+convert_key.py
+
 # 相依套件
 node_modules/
 

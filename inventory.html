@@ -350,10 +350,11 @@ async function loadAll(){
   setDot('spin','讀取中…');
   try{
     // Load sheets + ECOUNT costs in parallel
-    const [res, costOk]=await Promise.all([
-      apiGet(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(MASTER_SHEET+'!A:S')}`),
-      loadEcountCosts()
+    const [res, cost]=await Promise.all([
+      fetch('data/calc.json').then(r=>r.json()),
+      fetch('data/costs.json').then(r=>r.json())
     ]);
+    ecountCosts=cost||{};
     parseMaster(res.values||[]);
     buildFilters();
     renderKPIs();
@@ -365,7 +366,7 @@ async function loadAll(){
     document.getElementById('tbl-card').style.display='block';
     const costCount=Object.keys(ecountCosts).length;
     const sub=document.getElementById('m-cost-sub');
-    if(sub)sub.textContent=costOk?`成本覆蓋 ${costCount} 筆`:'無法取得成本 (CORS)';
+    if(sub)sub.textContent=costCount>0?`成本覆蓋 ${costCount} 筆`:'無成本資料';
     setDot('ok',`已更新 ${new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`);
   }catch(e){
     setDot('err','讀取失敗');
@@ -549,12 +550,7 @@ function renderTable(){
   document.getElementById('tbl-foot').textContent=`顯示 ${base.length} / ${allItems.length} 筆`;
 }
 
-window.addEventListener('load',async()=>{
-  const raw=localStorage.getItem('sa_key');
-  if(!raw){setDot('err','未連線');showBanner('err','請先在銷售儀表板頁面貼上 Service Account 金鑰');return;}
-  try{saKey=JSON.parse(raw);await loadAll();}
-  catch(e){setDot('err','連線失敗');showBanner('err',e.message);}
-});
+window.addEventListener('load',()=>{ loadAll(); });
 </script>
 </body>
 </html>
