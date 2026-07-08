@@ -351,7 +351,7 @@ async function loadAll(){
   try{
     // Load sheets + ECOUNT costs in parallel
     const [res, cost]=await Promise.all([
-      fetch('data/calc.json').then(r=>r.json()),
+      fetch('https://erp-data-worker.dougla999.workers.dev/calc.json').then(r=>r.json()),
       fetch('data/costs.json').then(r=>r.json())
     ]);
     ecountCosts=cost||{};

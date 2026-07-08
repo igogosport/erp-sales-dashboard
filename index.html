@@ -270,7 +270,7 @@ async function loadAll(){
   try{
     const [sRes,iRes,mRes]=await Promise.all([
       fetch('data/sales.json').then(r=>r.json()),
-      fetch('data/inventory.json').then(r=>r.json()),
+      fetch('https://erp-data-worker.dougla999.workers.dev/inventory.json').then(r=>r.json()),
       fetch('data/master.json').then(r=>r.json())
     ]);
     parseMaster(mRes.values||[]);
